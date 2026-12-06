@@ -1,0 +1,49 @@
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $admin) {
+    Write-Host "Hãy mở PowerShell bằng quyền Administrator rồi chạy lại!" -ForegroundColor Red
+    return
+}
+
+$ErrorActionPreference = 'SilentlyContinue'
+
+Write-Host ""
+Write-Host "=== GỠ HẾT APP RÁC (không hỏi lại) ===" -ForegroundColor Green
+Write-Host "Gỡ nhầm vẫn cài lại được từ Microsoft Store." -ForegroundColor Yellow
+Write-Host ""
+
+$bloat = @(
+    "Microsoft.BingNews", "Microsoft.BingWeather", "Microsoft.BingFinance", "Microsoft.BingSports",
+    "Microsoft.BingSearch", "Microsoft.GetHelp", "Microsoft.Getstarted", "Microsoft.MicrosoftOfficeHub",
+    "Microsoft.MicrosoftSolitaireCollection", "Microsoft.People", "Microsoft.WindowsFeedbackHub",
+    "Microsoft.YourPhone", "Microsoft.ZuneMusic", "Microsoft.ZuneVideo", "Microsoft.MixedReality.Portal",
+    "Microsoft.3DBuilder", "Microsoft.Microsoft3DViewer", "Microsoft.Print3D", "Microsoft.SkypeApp",
+    "Microsoft.WindowsMaps", "Microsoft.Todos", "Microsoft.549981C3F5F10", "MicrosoftTeams", "MSTeams",
+    "Clipchamp.Clipchamp", "Microsoft.PowerAutomateDesktop", "Microsoft.OneConnect", "Microsoft.Wallet",
+    "Microsoft.OutlookForWindows", "Microsoft.Windows.DevHome", "MicrosoftCorporationII.QuickAssist",
+    "Microsoft.MicrosoftStickyNotes", "Microsoft.WindowsAlarms", "Microsoft.WindowsSoundRecorder",
+    "Microsoft.Office.OneNote", "Microsoft.ScreenSketch", "Microsoft.Copilot",
+    "Microsoft.Xbox*", "Microsoft.GamingApp", "Microsoft.XboxGamingOverlay",
+    "*CandyCrush*", "*TikTok*", "*Disney*", "*Spotify*", "*Netflix*", "*Facebook*",
+    "*Instagram*", "*Twitter*", "*LinkedIn*", "*Amazon*", "*Hulu*", "*McAfee*", "*Dolby*"
+)
+
+$dem = 0
+foreach ($ten in $bloat) {
+    foreach ($app in (Get-AppxPackage -AllUsers -Name $ten)) {
+        Write-Host "Gỡ: $($app.Name)" -ForegroundColor DarkYellow
+        $app | Remove-AppxPackage -AllUsers
+        $dem++
+    }
+    Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -like $ten } |
+        Remove-AppxProvisionedPackage -Online | Out-Null
+}
+
+Write-Host ""
+if ($dem -eq 0) {
+    Write-Host "Không có app rác nào để gỡ. Máy đã sạch!" -ForegroundColor Green
+} else {
+    Write-Host "Đã gỡ $dem ứng dụng." -ForegroundColor Green
+}
+Write-Host ""
